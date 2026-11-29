@@ -60,6 +60,12 @@ variable "keep_last_versions" {
   }
 }
 
+variable "immutable_tags" {
+  description = "Whether a Docker tag, once pushed, cannot point to a different image. Keep true for prod; set false where pipelines re-push tags such as latest. Ignored for other formats."
+  type        = bool
+  default     = true
+}
+
 variable "reader_members" {
   description = "IAM members granted roles/artifactregistry.reader, each prefixed user:, serviceAccount:, group: or domain:."
   type        = list(string)

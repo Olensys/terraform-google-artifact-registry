@@ -13,6 +13,19 @@ variables {
   location   = "us"
 }
 
+run "test_immutable_tags_can_be_turned_off" {
+  command = plan
+
+  variables {
+    immutable_tags = false
+  }
+
+  assert {
+    condition     = google_artifact_registry_repository.this[0].docker_config[0].immutable_tags == false
+    error_message = "immutable_tags = false must leave Docker tags mutable."
+  }
+}
+
 run "test_immutable_tags_for_docker" {
   command = plan
 

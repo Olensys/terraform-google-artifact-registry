@@ -1,10 +1,10 @@
 # terraform-google-artifact-registry
 
-Artifact Registry repository with immutable Docker tags, cleanup policies that keep the last N versions, and reader and writer IAM
+Artifact Registry repository with immutable Docker tags by default, cleanup policies that keep the last N versions, and reader and writer IAM
 
 ## Opinions
 
-- Docker repositories always have immutable tags (`docker_config.immutable_tags = true`); other formats carry no `docker_config`.
+- Docker repositories have immutable tags by default (`immutable_tags = true`); set it to `false` where pipelines re-push tags such as `latest`. Other formats carry no `docker_config`.
 - Cleanup policies are enforced, not dry-run: for DOCKER, untagged versions older than 7 days are deleted (tags are a Docker concept, so other formats skip this rule); every format always keeps the most recent `keep_last_versions` (default 30) versions.
 - IAM is additive and per member: `roles/artifactregistry.reader` for `reader_members`, `roles/artifactregistry.writer` for `writer_members`. Members need a `user:`, `serviceAccount:`, `group:` or `domain:` prefix.
 - `url` is `<location>-docker.pkg.dev/<project>/<name>` for DOCKER and `<location>-<format>.pkg.dev/<project>/<name>` (format lowercased) for NPM, PYTHON and MAVEN; GENERIC repositories have no registry host, so `url` is null.
@@ -66,6 +66,7 @@ No modules.
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | GCP project that will own the repository. | `string` | n/a | yes |
 | <a name="input_create"></a> [create](#input\_create) | Whether to create any resources. Set false to plan nothing. | `bool` | `true` | no |
 | <a name="input_format"></a> [format](#input\_format) | Repository format: DOCKER, NPM, PYTHON, MAVEN or GENERIC. | `string` | `"DOCKER"` | no |
+| <a name="input_immutable_tags"></a> [immutable\_tags](#input\_immutable\_tags) | Whether a Docker tag, once pushed, cannot point to a different image. Keep true for prod; set false where pipelines re-push tags such as latest. Ignored for other formats. | `bool` | `true` | no |
 | <a name="input_keep_last_versions"></a> [keep\_last\_versions](#input\_keep\_last\_versions) | Number of most recent versions the cleanup policy always keeps. | `number` | `30` | no |
 | <a name="input_kms_key_name"></a> [kms\_key\_name](#input\_kms\_key\_name) | Cloud KMS crypto key (projects/.../cryptoKeys/...) used to encrypt the repository. Null uses Google-managed encryption. | `string` | `null` | no |
 | <a name="input_labels"></a> [labels](#input\_labels) | Labels merged onto the repository, applied last. | `map(string)` | `{}` | no |
